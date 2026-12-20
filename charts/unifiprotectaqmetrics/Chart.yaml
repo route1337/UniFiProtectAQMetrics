@@ -1,0 +1,16 @@
+apiVersion: v2
+name: unifiprotectaqmetrics
+description: Deploy UniFi Protect AQ Metrics
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - UniFi
+  - UniFi Protect
+  - Air Quality
+  - Prometheus
+home: https://github.com/route1337/UniFiProtectAQMetrics
+maintainers:
+  - name: Route 1337 LLC
+    url: https://www.route1337.com
+deprecated: false
