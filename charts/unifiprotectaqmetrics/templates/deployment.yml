@@ -1,0 +1,68 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}-upaqmetrics
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Values.name }}-upaqmetrics
+  {{- with .Values.deploymentAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # Two pods would poll the console twice and duplicate every metric
+  selector:
+    matchLabels:
+      app: {{ .Values.name }}-upaqmetrics
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.name }}-upaqmetrics
+      annotations:
+        prometheus.io/port: {{ .Values.metricsPort | quote }}
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 10
+      containers:
+      - name: {{ .Values.name }}-upaqmetrics
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        # The container runs as root because the settings file is owned by root with mode 0400, so take everything else away
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+          seccompProfile:
+            type: RuntimeDefault
+        ports:
+          - name: metrics
+            containerPort: {{ .Values.metricsPort }}
+            protocol: TCP
+        # The pod never becomes ready if metricsPort doesn't match the settings file
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: metrics
+          periodSeconds: 30
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+        volumeMounts:
+          - name: secret-config
+            mountPath: /config/config.json
+            subPath: config.json
+            readOnly: true
+      volumes:
+        - name: secret-config
+          secret:
+            secretName: {{ .Values.configSecret.manuallyCreatedSecret | default (printf "%s-upaqmetrics-config" .Values.name) }}
+            defaultMode: 0400

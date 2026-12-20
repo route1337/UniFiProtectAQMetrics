@@ -1,0 +1,30 @@
+# Used to name every resource, so each console needs its own name
+name: initechsalesfloor
+
+configSecret:
+  # The name of an existing Secret with the whole settings file under a config.json key.
+  # If this is empty, an ExternalSecret is created from the values below instead.
+  manuallyCreatedSecret: ""
+  # The item in the secret store. It needs a JSON_CONFIG property with the whole settings file encoded in Base64.
+  secretName: upaqmetrics-config
+  secretStore: 1password-prod
+  secretStoreKind: ClusterSecretStore
+
+image:
+  repository: ghcr.io/route1337/unifiprotectaqmetrics
+  pullPolicy: Always
+  # Overrides the image tag
+  tag: ""
+
+# This must match metrics.port in the settings file
+metricsPort: 9090
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+deploymentAnnotations: {}
+podAnnotations: {}

@@ -1,0 +1,16 @@
+services:
+  upaqmetrics:
+    container_name: upaqmetrics
+    image: ghcr.io/route1337/unifiprotectaqmetrics:latest
+    restart: unless-stopped
+    volumes:
+      - ./config.json:/config/config.json:ro
+    ports:
+      - "9090:9090"
+    read_only: true
+    cap_drop: [ALL]
+    # config.json is owned by the host's user with mode 0400. Root in the container
+    # needs this one capability to read a file it doesn't own.
+    cap_add: [DAC_READ_SEARCH]
+    security_opt:
+      - no-new-privileges:true
