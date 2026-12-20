@@ -56,7 +56,6 @@ func UpdateSensors(sensors []protect.Sensor, lifetime time.Duration) {
 // Describe sends the description of every sensor metric to Prometheus
 func (collector *sensorCollector) Describe(descriptions chan<- *prometheus.Desc) {
 	descriptions <- lastSuccessDescription
-	descriptions <- sensorInfoDescription
 	descriptions <- sensorConnectedDescription
 	for _, knownMeasurement := range measurements {
 		descriptions <- knownMeasurement.description
@@ -80,20 +79,19 @@ func (collector *sensorCollector) Collect(collectedMetrics chan<- prometheus.Met
 		return
 	}
 	for sensorID, sensor := range collector.sensors {
-		collectedMetrics <- prometheus.MustNewConstMetric(sensorInfoDescription, prometheus.GaugeValue, 1, sensorID, sensor.Name)
 		// Protect can keep the last readings of a disconnected sensor, so don't serve them as current
 		if !sensor.IsConnected() {
-			collectedMetrics <- prometheus.MustNewConstMetric(sensorConnectedDescription, prometheus.GaugeValue, 0, sensorID)
+			collectedMetrics <- prometheus.MustNewConstMetric(sensorConnectedDescription, prometheus.GaugeValue, 0, sensorID, sensor.Name)
 			continue
 		}
-		collectedMetrics <- prometheus.MustNewConstMetric(sensorConnectedDescription, prometheus.GaugeValue, 1, sensorID)
+		collectedMetrics <- prometheus.MustNewConstMetric(sensorConnectedDescription, prometheus.GaugeValue, 1, sensorID, sensor.Name)
 		for _, knownMeasurement := range measurements {
 			// Leave out a reading without a value instead of serving it as 0
 			readingValue := sensor.AirQuality[knownMeasurement.protectName].Value
 			if readingValue == nil {
 				continue
 			}
-			collectedMetrics <- prometheus.MustNewConstMetric(knownMeasurement.description, prometheus.GaugeValue, *readingValue, sensorID)
+			collectedMetrics <- prometheus.MustNewConstMetric(knownMeasurement.description, prometheus.GaugeValue, *readingValue, sensorID, sensor.Name)
 		}
 	}
 }

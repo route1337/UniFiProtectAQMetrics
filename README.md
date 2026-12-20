@@ -57,7 +57,8 @@ Metrics are served at `/metrics`. If `protect.name` is set, every metric has an 
 
 **Readings:**
 
-Each reading has a `sensor_id` label, which stays the same when a sensor is renamed.
+Each reading has a `sensor_id` label and a `sensor_name` label. Prometheus treats a renamed sensor as a new series, but its
+`sensor_id` stays the same.
 
 | Metric                                          | Description                                                                             |
 |-------------------------------------------------|-----------------------------------------------------------------------------------------|
@@ -81,11 +82,10 @@ A reading is left out when there is no current value for it, so a gap never look
 
 **Sensors and Polling:**
 
-`upaqmetrics_sensor_info` and `upaqmetrics_sensor_connected` also have the `sensor_id` label. The polling metrics are for the whole console.
+`upaqmetrics_sensor_connected` also has the `sensor_id` and `sensor_name` labels. The polling metrics are for the whole console.
 
 | Metric                                               | Description                                                        |
 |------------------------------------------------------|--------------------------------------------------------------------|
-| `upaqmetrics_sensor_info`                            | Always 1. The `name` label has the current name of the sensor      |
 | `upaqmetrics_sensor_connected`                       | Whether the console can reach the sensor (1) or not (0)            |
 | `upaqmetrics_last_successful_poll_timestamp_seconds` | When the console was last polled successfully, as a Unix timestamp |
 | `upaqmetrics_polls_total`                            | The number of times the console has been polled                    |

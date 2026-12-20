@@ -46,21 +46,19 @@ func TestUpdateSensors(t *testing.T) {
 	metricsBody := metricsResponse.Body.String()
 
 	wantLines := []string{
-		`upaqmetrics_co2_ppm{sensor_id="initech-01"} 1999`,
-		`upaqmetrics_temperature_celsius{sensor_id="initech-01"} 25.5`,
-		`upaqmetrics_humidity_percent{sensor_id="initech-01"} 61.2`,
-		`upaqmetrics_air_quality_index{sensor_id="initech-01"} 42`,
-		`upaqmetrics_pm1_0_micrograms_per_cubic_meter{sensor_id="initech-01"} 1.1`,
-		`upaqmetrics_pm2_5_micrograms_per_cubic_meter{sensor_id="initech-01"} 2.5`,
-		`upaqmetrics_pm4_0_micrograms_per_cubic_meter{sensor_id="initech-01"} 4.4`,
-		`upaqmetrics_pm10_0_micrograms_per_cubic_meter{sensor_id="initech-01"} 10.1`,
-		`upaqmetrics_tvoc{sensor_id="initech-01"} 168.19`,
-		`upaqmetrics_voc_index{sensor_id="initech-01"} 61`,
-		`upaqmetrics_vape_index{sensor_id="initech-01"} 0`,
-		`upaqmetrics_sensor_info{name="Storage Room B",sensor_id="initech-01"} 1`,
-		`upaqmetrics_sensor_info{name="Bill's Office",sensor_id="initech-02"} 1`,
-		`upaqmetrics_sensor_connected{sensor_id="initech-01"} 1`,
-		`upaqmetrics_sensor_connected{sensor_id="initech-02"} 0`,
+		`upaqmetrics_co2_ppm{sensor_id="initech-01",sensor_name="Storage Room B"} 1999`,
+		`upaqmetrics_temperature_celsius{sensor_id="initech-01",sensor_name="Storage Room B"} 25.5`,
+		`upaqmetrics_humidity_percent{sensor_id="initech-01",sensor_name="Storage Room B"} 61.2`,
+		`upaqmetrics_air_quality_index{sensor_id="initech-01",sensor_name="Storage Room B"} 42`,
+		`upaqmetrics_pm1_0_micrograms_per_cubic_meter{sensor_id="initech-01",sensor_name="Storage Room B"} 1.1`,
+		`upaqmetrics_pm2_5_micrograms_per_cubic_meter{sensor_id="initech-01",sensor_name="Storage Room B"} 2.5`,
+		`upaqmetrics_pm4_0_micrograms_per_cubic_meter{sensor_id="initech-01",sensor_name="Storage Room B"} 4.4`,
+		`upaqmetrics_pm10_0_micrograms_per_cubic_meter{sensor_id="initech-01",sensor_name="Storage Room B"} 10.1`,
+		`upaqmetrics_tvoc{sensor_id="initech-01",sensor_name="Storage Room B"} 168.19`,
+		`upaqmetrics_voc_index{sensor_id="initech-01",sensor_name="Storage Room B"} 61`,
+		`upaqmetrics_vape_index{sensor_id="initech-01",sensor_name="Storage Room B"} 0`,
+		`upaqmetrics_sensor_connected{sensor_id="initech-01",sensor_name="Storage Room B"} 1`,
+		`upaqmetrics_sensor_connected{sensor_id="initech-02",sensor_name="Bill's Office"} 0`,
 		`upaqmetrics_last_successful_poll_timestamp_seconds `,
 		`upaqmetrics_polls_total `,
 		`upaqmetrics_poll_failures_total `,
@@ -70,7 +68,7 @@ func TestUpdateSensors(t *testing.T) {
 			t.Errorf("Expected metrics to contain '%s', but got:\n%s", wantLine, metricsBody)
 		}
 	}
-	unwantedTexts := []string{`upaqmetrics_co2_ppm{sensor_id="initech-02"}`, "upaqmetrics_nox_index{", "go_goroutines"}
+	unwantedTexts := []string{`upaqmetrics_co2_ppm{sensor_id="initech-02"`, "upaqmetrics_nox_index{", "go_goroutines"}
 	for _, unwantedText := range unwantedTexts {
 		if strings.Contains(metricsBody, unwantedText) {
 			t.Errorf("Expected metrics to leave out '%s', but got:\n%s", unwantedText, metricsBody)
@@ -91,14 +89,13 @@ func TestRegisterMetrics(t *testing.T) {
 		wantLines   []string
 	}{
 		{name: "Named console", consoleName: "InitechSalesFloor", wantLines: []string{
-			`upaqmetrics_co2_ppm{nvr="InitechSalesFloor",sensor_id="initech-01"} 1999`,
-			`upaqmetrics_sensor_info{name="Storage Room B",nvr="InitechSalesFloor",sensor_id="initech-01"} 1`,
+			`upaqmetrics_co2_ppm{nvr="InitechSalesFloor",sensor_id="initech-01",sensor_name="Storage Room B"} 1999`,
 			`upaqmetrics_last_successful_poll_timestamp_seconds{nvr="InitechSalesFloor"} `,
 			`upaqmetrics_polls_total{nvr="InitechSalesFloor"} `,
 			`upaqmetrics_poll_failures_total{nvr="InitechSalesFloor"} `,
 		}},
 		{name: "Unnamed console", consoleName: "", wantLines: []string{
-			`upaqmetrics_co2_ppm{sensor_id="initech-01"} 1999`,
+			`upaqmetrics_co2_ppm{sensor_id="initech-01",sensor_name="Storage Room B"} 1999`,
 			`upaqmetrics_polls_total `,
 		}},
 	}
