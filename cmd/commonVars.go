@@ -11,7 +11,7 @@ import (
 )
 
 // The version string should be updated before any merge to main
-var shortVersion = "0.1.0"
+var shortVersion = "0.1.1"
 var projectMaintainer = "Route 1337 LLC"
 var projectLicense = "MIT"
 var functionHelpShort = "Prometheus metrics for UniFi Protect Air Quality sensors"
